@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeloxCut</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --card: #131722;
+      --line: #252c3d;
+      --text: #f4f6fb;
+      --muted: #98a2b3;
+      --accent: #00f2ea;
+      --accent-2: #ff2a55;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    h1, h2, button, select, .badge {
+      font-family: "Unbounded", "Inter", sans-serif;
+    }
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+      display: grid;
+      gap: 16px;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--accent);
+      background: rgba(0, 242, 234, 0.08);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+    .dropzone {
+      border: 2px dashed var(--line);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone.drag {
+      border-color: var(--accent);
+      background: rgba(0, 242, 234, 0.06);
+    }
+    .dropzone strong {
+      font-family: "Unbounded", "Inter", sans-serif;
+      font-size: 14px;
+    }
+    .dropzone span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    select, button, .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    select {
+      flex: 1 1 220px;
+      background: #0d1018;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #061014;
+      font-weight: 700;
+    }
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: #1b2131;
+      color: var(--text);
+      border: 1px solid var(--line);
+      font-weight: 600;
+    }
+    .svg-arrow {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      transition: transform 0.2s ease;
+    }
+    button:hover .svg-arrow, .btn:hover .svg-arrow {
+      transform: translateX(3px);
+    }
+    video {
+      width: 100%;
+      max-height: 460px;
+      border-radius: 14px;
+      background: #000;
+      display: block;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .error {
+      color: #ff7b93;
+    }
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top">
+      <h1 class="title">VeloxCut</h1>
+      <span class="badge">TikTok Prep</span>
+    </div>
+
+    <section class="card">
+      <label id="dropzone" class="dropzone" for="fileInput">
+        <svg class="svg-arrow" style="width:28px;height:28px;color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <strong>Выберите видео или перетащите файл</strong>
+        <span>Сохраняются исходные пропорции (1:1, 9:16, 16:9)</span>
+        <input id="fileInput" type="file" accept="video/*" class="hidden" />
+      </label>
+
+      <div class="row">
+        <select id="preset">
+          <option value="safe1080">Качество (до 1080p, безопасно)</option>
+          <option value="hd720">720p 60fps (лёгкий для телефона)</option>
+          <option value="fps60">FPS Boost (до 1080p 60fps)</option>
+        </select>
+
+        <button id="processBtn" type="button" class="btn-primary" disabled>
+          <span>Оптимизировать</span>
+          <svg class="svg-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M5 12h14m0 0-5-5m5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="meta" class="meta hidden">
+        <span id="fileName">—</span>
+        <span id="fileDims">—</span>
+      </div>
+
+      <video id="preview" controls playsinline class="hidden"></video>
+      <p id="status" class="status">Добавьте короткое видео (желательно 5–20 сек для теста на телефоне).</p>
+
+      <div id="actions" class="row hidden">
+        <a id="downloadBtn" class="btn btn-primary" download="veloxcut-ready.webm">
+          <span>Скачать</span>
+          <svg class="svg-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <button id="shareBtn" type="button" class="btn-secondary hidden">
+          <span>Поделиться / Галерея</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const fileInput = document.getElementById("fileInput");
+      const dropzone = document.getElementById("dropzone");
+      const presetEl = document.getElementById("preset");
+      const processBtn = document.getElementById("processBtn");
+      const preview = document.getElementById("preview");
+      const metaEl = document.getElementById("meta");
+      const fileNameEl = document.getElementById("fileName");
+      const fileDimsEl = document.getElementById("fileDims");
+      const statusEl = document.getElementById("status");
+      const actionsEl = document.getElementById("actions");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const shareBtn = document.getElementById("shareBtn");
+
+      let sourceFile = null;
+      let sourceUrl = null;
+      let resultBlob = null;
+      let resultUrl = null;
+      let resultExt = "webm";
+
+      function setStatus(text, isError = false) {
+        statusEl.textContent = text;
+        statusEl.classList.toggle("error", isError);
+      }
+
+      function revokeUrls() {
+        if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+        if (resultUrl) URL.revokeObjectURL(resultUrl);
+        sourceUrl = null;
+        resultUrl = null;
+        resultBlob = null;
+      }
+
+      function evenDimensions(w, h, maxSide) {
+        if (!w || !h) return [1080, 1920];
+        const scale = Math.min(1, maxSide / Math.max(w, h));
+        const evenW = Math.max(2, Math.round((w * scale) / 2) * 2);
+        const evenH = Math.max(2, Math.round((h * scale) / 2) * 2);
+        return [evenW, evenH];
+      }
+
+      function pickRecorderConfig(bitrate) {
+        const candidates = [
+          "video/mp4;codecs=avc1.42E01E",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        const mimeType = (window.MediaRecorder && MediaRecorder.isTypeSupported)
+          ? candidates.find((t) => MediaRecorder.isTypeSupported(t)) || ""
+          : "";
+        return {
+          mimeType,
+          options: mimeType ? { mimeType, videoBitsPerSecond: bitrate } : { videoBitsPerSecond: bitrate }
+        };
+      }
+
+      async function handleFile(file) {
+        if (!file) return;
+        if (!file.type.startsWith("video/") && !/\.(mp4|mov|webm|mkv|m4v)$/i.test(file.name)) {
+          setStatus("Выберите видеофайл.", true);
+          return;
+        }
+
+        revokeUrls();
+        sourceFile = file;
+        sourceUrl = URL.createObjectURL(file);
+        actionsEl.classList.add("hidden");
+        shareBtn.classList.add("hidden");
+        processBtn.disabled = true;
+
+        const probe = document.createElement("video");
+        probe.preload = "metadata";
+        probe.muted = true;
+        probe.playsInline = true;
+        probe.src = sourceUrl;
+
+        try {
+          await new Promise((resolve, reject) => {
+            probe.onloadedmetadata = () => resolve();
+            probe.onerror = () => reject(new Error("Не удалось прочитать видео"));
+          });
+
+          preview.src = sourceUrl;
+          preview.classList.remove("hidden");
+          metaEl.classList.remove("hidden");
+          fileNameEl.textContent = file.name;
+          fileDimsEl.textContent = `${probe.videoWidth}×${probe.videoHeight}`;
+          processBtn.disabled = false;
+          setStatus("Видео загружено. Нажмите «Оптимизировать».");
+        } catch (err) {
+          setStatus(err.message || "Ошибка чтения видео.", true);
+        } finally {
+          probe.removeAttribute("src");
+          probe.load();
+        }
+      }
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        fileInput.value = "";
+        handleFile(file);
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.add("drag");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((ev) => {
+        dropzone.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove("drag");
+        });
+      });
+
+      dropzone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        handleFile(file);
+      });
+
+      async function runExport(safeMode) {
+        if (!sourceFile || !sourceUrl || typeof MediaRecorder === "undefined") {
+          setStatus("Ваш браузер не поддерживает запись видео через MediaRecorder.", true);
+          return;
+        }
+
+        processBtn.disabled = true;
+        actionsEl.classList.add("hidden");
+
+        const preset = presetEl.value;
+        const maxSide = safeMode ? 1280 : (preset === "hd720" ? 1280 : 1920);
+        const fps = safeMode ? 30 : (preset === "safe1080" ? 30 : 60);
+        const bitrate = safeMode ? 2_500_000 : (preset === "hd720" ? 4_000_000 : 6_000_000);
+
+        const vid = document.createElement("video");
+        vid.src = sourceUrl;
+        vid.muted = true;
+        vid.playsInline = true;
+
+        try {
+          setStatus(safeMode ? "Повтор в безопасном режиме..." : "Подготовка потока...");
+          await new Promise((resolve, reject) => {
+            vid.onloadedmetadata = () => resolve();
+            vid.onerror = () => reject(new Error("Ошибка загрузки видеопотока"));
+          });
+
+          const [outW, outH] = evenDimensions(vid.videoWidth, vid.videoHeight, maxSide);
+          const canvas = document.createElement("canvas");
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx = canvas.getContext("2d", { alpha: false });
+          if (!ctx) throw new Error("Не удалось создать Canvas 2D");
+
+          const stream = canvas.captureStream(fps);
+          const { mimeType, options } = pickRecorderConfig(bitrate);
+
+          let recorder;
+          try {
+            recorder = new MediaRecorder(stream, options);
+          } catch {
+            recorder = new MediaRecorder(stream);
+          }
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const stopped = new Promise((resolve, reject) => {
+            recorder.onstop = () => resolve();
+            recorder.onerror = () => reject(new Error("Сбой MediaRecorder при экспорте"));
+          });
+
+          vid.currentTime = 0;
+          await new Promise((resolve) => {
+            vid.onseeked = () => resolve();
+            setTimeout(resolve, 250);
+          });
+
+          recorder.start(250);
+          await vid.play();
+
+          await new Promise((resolve) => {
+            const draw = () => {
+              ctx.drawImage(vid, 0, 0, outW, outH);
+              const pct = vid.duration ? Math.min(99, Math.round((vid.currentTime / vid.duration) * 100)) : 0;
+              setStatus(`Обработка: ${pct}% (${outW}×${outH})`);
+              if (!vid.ended && !vid.paused) {
+                requestAnimationFrame(draw);
+              } else {
+                resolve();
+              }
+            };
+            requestAnimationFrame(draw);
+          });
+
+          if (recorder.state !== "inactive") recorder.stop();
+          await stopped;
+          stream.getTracks().forEach((t) => t.stop());
+
+          const finalMime = recorder.mimeType || mimeType || "video/webm";
+          resultExt = finalMime.includes("mp4") ? "mp4" : "webm";
+          resultBlob = new Blob(chunks, { type: finalMime });
+          if (!resultBlob.size) throw new Error("Пустой результат экспорта");
+
+          if (resultUrl) URL.revokeObjectURL(resultUrl);
+          resultUrl = URL.createObjectURL(resultBlob);
+
+          preview.src = resultUrl;
+          preview.play().catch(() => {});
+
+          downloadBtn.href = resultUrl;
+          downloadBtn.download = `veloxcut-${outW}x${outH}.${resultExt}`;
+          actionsEl.classList.remove("hidden");
+
+          if (navigator.canShare && typeof File !== "undefined") {
+            const shareFile = new File([resultBlob], downloadBtn.download, { type: finalMime });
+            if (navigator.canShare({ files: [shareFile] })) {
+              shareBtn.classList.remove("hidden");
+            }
+          }
+
+          setStatus(`Готово: ${outW}×${outH} (${resultExt.toUpperCase()})`);
+        } catch (err) {
+          if (!safeMode) {
+            await runExport(true);
+            return;
+          }
+          setStatus(`Ошибка экспорта: ${err.message || "недостаточно памяти браузера"}.`, true);
+        } finally {
+          vid.removeAttribute("src");
+          vid.load();
+          processBtn.disabled = !sourceFile;
+        }
+      }
+
+      processBtn.addEventListener("click", () => runExport(false));
+
+      shareBtn.addEventListener("click", async () => {
+        if (!resultBlob || !navigator.share) return;
+        try {
+          const file = new File([resultBlob], downloadBtn.download, { type: resultBlob.type || "video/mp4" });
+          await navigator.share({ files: [file], title: "VeloxCut" });
+        } catch {
+          // Пользователь отменил шаринг
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
